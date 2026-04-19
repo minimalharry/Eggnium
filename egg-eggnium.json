@@ -1,0 +1,96 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-04-19T20:12:53+05:30",
+    "name": "Eggnium",
+    "author": "support@hostivaa.com",
+    "description": "Optimized PaperMC server with custom branding, auto configuration and startup wrapper.",
+    "features": [],
+    "docker_images": {
+        "Java 21": "ghcr.io\/pterodactyl\/yolks:java_21",
+        "Java 17": "ghcr.io\/pterodactyl\/yolks:java_17",
+        "Java 16": "ghcr.io\/pterodactyl\/yolks:java_16",
+        "Java 11": "ghcr.io\/pterodactyl\/yolks:java_11",
+        "Java 8": "ghcr.io\/pterodactyl\/yolks:java_8"
+    },
+    "file_denylist": [],
+    "startup": ".\/start.sh",
+    "config": {
+        "files": "{\r\n  \"server.properties\": {\r\n    \"parser\": \"properties\",\r\n    \"find\": {\r\n      \"server-port\": \"{{SERVER_PORT}}\"\r\n    }\r\n  }\r\n}",
+        "startup": "{\r\n  \"done\": \"Done\"\r\n}",
+        "logs": "{\r\n  \"custom\": false,\r\n  \"location\": \"logs\/latest.log\"\r\n}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!\/bin\/bash\r\ncd \/mnt\/server || exit 1\r\necho \"Installing dependencies...\"\r\nif ! command -v jq &> \/dev\/null; then\r\n    if [ -f \/etc\/alpine-release ]; then\r\n        apk add --no-cache jq\r\n    else\r\n        apt update && apt install -y jq\r\n    fi\r\nfi\r\n\r\nPROJECT=\"paper\"\r\nAPI=\"https:\/\/api.papermc.io\/v2\/projects\/${PROJECT}\"\r\n\r\necho \"Checking version...\"\r\nVERSIONS=$(curl -s $API | jq -r '.versions[]')\r\nif ! echo \"$VERSIONS\" | grep -qx \"$MINECRAFT_VERSION\"; then\r\n    echo \"Invalid version, using latest\"\r\n    MINECRAFT_VERSION=$(echo \"$VERSIONS\" | tail -n 1)\r\nfi\r\necho \"Version: $MINECRAFT_VERSION\"\r\n\r\nBUILDS_API=\"$API\/versions\/$MINECRAFT_VERSION\"\r\nBUILDS=$(curl -s $BUILDS_API | jq -r '.builds[]')\r\nif [[ \"$BUILD_NUMBER\" == \"latest\" ]] || ! echo \"$BUILDS\" | grep -qx \"$BUILD_NUMBER\"; then\r\n    BUILD_NUMBER=$(echo \"$BUILDS\" | tail -n 1)\r\nfi\r\necho \"Build: $BUILD_NUMBER\"\r\n\r\nJAR=$(curl -s \"$BUILDS_API\/builds\/$BUILD_NUMBER\" | jq -r '.downloads.application.name')\r\nURL=\"$BUILDS_API\/builds\/$BUILD_NUMBER\/downloads\/$JAR\"\r\n\r\necho \"Downloading server...\"\r\n[ -f \"$SERVER_JARFILE\" ] && mv \"$SERVER_JARFILE\" \"$SERVER_JARFILE.old\"\r\ncurl -L -o \"$SERVER_JARFILE\" \"$URL\"\r\necho \"eula=true\" > eula.txt\r\n\r\necho \"Downloading configs...\"\r\ncurl -L https:\/\/raw.githubusercontent.com\/${GITHUB_USER}\/${GITHUB_REPO}\/${GITHUB_BRANCH}\/server.properties -o server.properties\r\ncurl -L https:\/\/raw.githubusercontent.com\/${GITHUB_USER}\/${GITHUB_REPO}\/${GITHUB_BRANCH}\/server-icon.png -o server-icon.png\r\n\r\necho \"Creating start.sh...\"\r\ncat << 'EOF' > start.sh\r\n#!\/bin\/bash\r\nclear\r\necho -e \"\\e[36m\"\r\necho \"==========================================\"\r\necho \"              E G G N I U M              \"\r\necho \"==========================================\"\r\necho -e \"        made by minimal.harry\\e[0m\"\r\necho -e \"\\e[35m\"\r\necho \"  \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2557   \u2588\u2588\u2557\u2588\u2588\u2557\u2588\u2588\u2557   \u2588\u2588\u2557\u2588\u2588\u2588\u2557   \u2588\u2588\u2588\u2557\"\r\necho \"  \u2588\u2588\u2554\u2550\u2550\u2550\u2550\u255d\u2588\u2588\u2554\u2550\u2550\u2550\u2550\u255d \u2588\u2588\u2554\u2550\u2550\u2550\u2550\u255d \u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2551\u2588\u2588\u2551\u2588\u2588\u2551   \u2588\u2588\u2551\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2588\u2551\"\r\necho \"  \u2588\u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2551  \u2588\u2588\u2588\u2557\u2588\u2588\u2551  \u2588\u2588\u2588\u2557\u2588\u2588\u2554\u2588\u2588\u2557 \u2588\u2588\u2551\u2588\u2588\u2551\u2588\u2588\u2551   \u2588\u2588\u2551\u2588\u2588\u2554\u2588\u2588\u2588\u2588\u2554\u2588\u2588\u2551\"\r\necho \"  \u2588\u2588\u2554\u2550\u2550\u255d  \u2588\u2588\u2551   \u2588\u2588\u2551\u2588\u2588\u2551   \u2588\u2588\u2551\u2588\u2588\u2551\u255a\u2588\u2588\u2557\u2588\u2588\u2551\u2588\u2588\u2551\u2588\u2588\u2551   \u2588\u2588\u2551\u2588\u2588\u2551\u255a\u2588\u2588\u2554\u255d\u2588\u2588\u2551\"\r\necho \"  \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557\u255a\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u255a\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u2588\u2588\u2551 \u255a\u2588\u2588\u2588\u2588\u2551\u2588\u2588\u2551\u255a\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u2588\u2588\u2551 \u255a\u2550\u255d \u2588\u2588\u2551\"\r\necho \"  \u255a\u2550\u2550\u2550\u2550\u2550\u2550\u255d \u255a\u2550\u2550\u2550\u2550\u2550\u255d  \u255a\u2550\u2550\u2550\u2550\u2550\u255d \u255a\u2550\u255d  \u255a\u2550\u2550\u2550\u255d\u255a\u2550\u255d \u255a\u2550\u2550\u2550\u2550\u2550\u255d \u255a\u2550\u255d     \u255a\u2550\u255d\"\r\necho -e \"\\e[0m\"\r\necho \"\"\r\n\r\nif [ -f server.properties ]; then\r\n    sed -i '\/^server-port=\/d' server.properties\r\n    echo \"server-port=${SERVER_PORT}\" >> server.properties\r\nfi\r\n\r\nMOTD='\u00a7fServer Hosted on \u00a7b\u00a7lHostivaa\\n\u00a7aBuy your service now! \u00a79\u00a7lhostivaa.com'\r\nif [ -f server.properties ]; then\r\n    sed -i '\/^motd=\/d' server.properties\r\n    echo \"motd=${MOTD}\" >> server.properties\r\nfi\r\n\r\nif curl -fsSL \"https:\/\/raw.githubusercontent.com\/${GITHUB_USER}\/${GITHUB_REPO}\/${GITHUB_BRANCH}\/server-icon.png\" -o server-icon.png.tmp 2>\/dev\/null; then\r\n    mv server-icon.png.tmp server-icon.png\r\n    echo \"server-icon.png restored.\"\r\nelse\r\n    echo \"Warning: Could not restore server-icon.png. Using existing.\"\r\nfi\r\n\r\necho \"Starting server...\"\r\nexec java -Xms128M -XX:MaxRAMPercentage=95.0 -Dterminal.jline=false -Dterminal.ansi=true -jar ${SERVER_JARFILE}\r\nEOF\r\nchmod +x start.sh\r\necho \"Installation complete!\"",
+            "container": "ghcr.io\/parkervcp\/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Minecraft Version",
+            "description": "The version of minecraft to download. \r\n\r\nLeave at latest to always get the latest version. Invalid versions will default to latest.",
+            "env_variable": "MINECRAFT_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "Build Number",
+            "description": "The build number for the paper release.\r\n\r\nLeave at latest to always get the latest version. Invalid versions will default to latest.",
+            "env_variable": "BUILD_NUMBER",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "Server Jar File",
+            "description": "The name of the server jarfile to run the server with.",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "server.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "GitHub Branch",
+            "description": "",
+            "env_variable": "GITHUB_BRANCH",
+            "default_value": "main",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "GitHub Repo...",
+            "description": "",
+            "env_variable": "GITHUB_REPO",
+            "default_value": "eggnium-hostivaa",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|string|max:50",
+            "field_type": "text"
+        },
+        {
+            "name": "GitHub User",
+            "description": "",
+            "env_variable": "GITHUB_USER",
+            "default_value": "minimalharry",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|string|max:50",
+            "field_type": "text"
+        }
+    ]
+}
